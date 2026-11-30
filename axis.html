@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXIS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#c41a1a;color:#fff;font-family:Trebuchet MS,Segoe UI,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
+svg{width:min(62vw,270px);height:auto;overflow:visible}
+#g{animation:fl 3.5s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-10px)}}
+#face{transform:translate(var(--lx,0px),var(--ly,0px));transition:transform .4s}
+.bk{transform-box:fill-box;transform-origin:center;animation:bl 4.5s infinite}
+@keyframes bl{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.eye,.mouth{transform-box:fill-box;transform-origin:center;transition:transform .25s,opacity .25s}
+.hp,.sm,.fr{opacity:0;fill:none;stroke:#222;stroke-width:5;stroke-linecap:round;transition:opacity .25s}h
+.dm{animation:dm 3s ease-in-out infinite}
+.dm2{animation:dm 3s ease-in-out -1.5s infinite}
+@keyframes dm{50%{transform:translateY(6px)}}
+[data-e=listen] .eye{transform:scaleY(1.2)}
+[data-e=think] #face{--lx:10px;--ly:-9px}
+[data-e=think] .mouth{transform:translate(8px,0)}
+[data-e=happy] .eye,[data-e=happy] .mouth{opacity:0}
+[data-e=happy] .hp,[data-e=happy] .sm{opacity:1}
+[data-e=sorry] .eye.a{transform:rotate(14deg)}
+[data-e=sorry] .eye.b{transform:rotate(-14deg)}
+[data-e=sorry] .mouth{opacity:0}
+[data-e=sorry] .fr{opacity:1}
+[data-e=sleep] .eye{transform:rotate(90deg) scaleX(.6)}
+.talk .mouth{opacity:1;animation:tk .26s infinite alternate}
+.talk .sm,.talk .fr{opacity:0}
+@keyframes tk{to{transform:scale(2.6,3.4)}}
+#status{font-size:1.1rem;margin:0;text-align:center}
+#cap{max-width:420px;min-height:2.4em;text-align:center;font-size:.95rem;opacity:.9;margin:0}
+#route{max-width:420px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#route a{color:#c41a1a;background:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:.9rem}
+#map-note{max-width:420px;text-align:center;font-size:.75rem;opacity:.7;margin:0}
+#dbg{max-width:420px;text-align:center;font-size:.75rem;opacity:.6;margin:0}
+video{display:none;width:min(55vw,200px);aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#000}
+button,input{font:inherit;padding:10px 18px;border-radius:999px;border:2px solid #fff}
+button{background:#fff;color:#c41a1a}
+button.o{background:none;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+input{width:min(80vw,340px)}
+.key-box{width:min(80vw,420px);display:flex;gap:8px;justify-content:center}
+.key-box input{flex:1;width:auto}
+.text-box{width:min(80vw,420px);display:flex;gap:8px}
+.text-box input{flex:1;width:auto}
+</style>
+</head>
+<body>
+<svg id="art" viewBox="0 0 300 400" data-e="sleep">
+<defs>
+<radialGradient id="hg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e2dcdc"/></radialGradient>
+<linearGradient id="bd" x1="0" x2="1"><stop offset="0" stop-color="#f7f3f3"/><stop offset="1" stop-color="#d9d1d1"/></linearGradient>
+<g id="db"><rect x="-17" y="-2.5" width="34" height="5" rx="2.5"/><circle cx="-17" r="6"/><circle cx="17" r="6"/><ellipse rx="8" ry="16"/></g>
+</defs>
+<ellipse cx="150" cy="388" rx="80" ry="9" fill="#000" opacity=".25"/>
+<g id="g">
+<path d="M105 200C98 250 72 300 78 338C82 366 122 370 150 362C186 376 232 352 226 318C220 284 196 240 192 200Z" fill="url(#bd)"/>
+<path d="M118 250C114 290 116 320 126 346M150 255C148 300 152 330 164 352M184 262C192 290 206 312 214 322" stroke="#cfc6c6" stroke-width="3" fill="none" stroke-linecap="round"/>
+<use href="#db" x="40" y="262" fill="#222" class="dm"/>
+<use href="#db" x="262" y="214" fill="#222" class="dm2"/>
+<use href="#db" x="146" y="272" fill="#222" class="dm2"/>
+<circle cx="150" cy="142" r="78" fill="url(#hg)"/>
+<g id="face">
+<g class="bk"><rect class="eye a" x="124" y="122" width="8" height="36" rx="4" fill="#222"/></g>
+<g class="bk"><rect class="eye b" x="168" y="122" width="8" height="36" rx="4" fill="#222"/></g>
+<path class="hp" d="M119 144Q128 128 137 144M163 144Q172 128 181 144"/>
+<ellipse class="mouth" cx="150" cy="172" rx="3.5" ry="3.5" fill="#222"/>
+<path class="sm" d="M138 168Q150 184 162 168"/>
+<path class="fr" d="M140 178Q150 168 160 178"/>
+</g>
+</g>
+</svg>
+<p id="status">Paste your key, then press Start.</p>
+<p id="cap"></p>
+<div id="route"></div>
+<p id="map-note">Open Google Maps to choose a place and get directions.</p>
+<video id="cam" autoplay playsinline muted></video>
+<div class="key-box">
+<input id="key" type="password" placeholder="Paste your Gemini key here" autocomplete="off">
+<button id="change-key" type="button" hidden>Change key</button>
+</div>
+<input id="pic" type="file" accept="image/*" capture="user" hidden>
+<div class="text-box">
+<input id="text" type="text" placeholder="Or type a question here" aria-label="Question">
+<button id="send" type="button">Send</button>
+</div>
+<div class="row">
+<button id="go">Start AXIS</button>
+<button id="look" class="o">What is this?</button>
+<button id="flip" class="o">Flip camera</button>
+<button id="cam-toggle" class="o" type="button" disabled>Turn camera on</button>
+<button id="shot" class="o">Photo</button>
+<button id="forget" class="o">Forget key</button>
+</div>
+<p id="dbg"></p>
+<script>
+// ---------- Settings ----------
+const MAKER="my creator"; // <-- change this to your name
+const MODELS=["gemini-flash-latest","gemini-3.7-flash","gemini-3.6-flash","gemini-2.5-flash","gemini-flash-lite-latest"];
+const BASE="https://generativelanguage.googleapis.com/v1beta/models/";
+const LANG="en-US";
+const PERSONALITY=`You are AXIS, a friendly, funny and polite robot companion built by ${MAKER}. Your job is to collect and sort garbage, and to help people with questions and directions. You are talking out loud, so answer in one or two short sentences with no emojis, lists or special symbols. Always answer the question directly and confidently when you know it. If you truly don't know, say sorry politely and offer to figure it out together. You never invent directions or places. If someone asks what powers you, say you use a cloud AI language model, and that your personality, voice, face and sorting rules were designed by ${MAKER}. Waste rules: plastic, paper, cardboard, metal, glass, food waste and e-waste each go in their own bin, and you never touch dangerous or unknown items.`;
+const WASTE=" Now you are looking through your camera. Say what the item is and its waste category: food waste (organic), plastic, paper, cardboard, metal, glass, e-waste (electronics, batteries, cables, chargers) or other. If one item holds or sits on another, say what each part is, like: The bottom part is plastic and the food on top is food waste. If it is a person or something that is not waste, just say what you see in a friendly way and that it is not waste. If you cannot tell, say sorry and say what you can see.";
+const LOOK=["what is this","what's this","whats this","what is that","what's that","what do you see","look at","identify","categorize","categorise","classify","what waste","what kind of waste","what type of waste"];
+const PLACES=/hospital|clinic|pharmacy|chemist|medical (shop|store)|bus (stand|station|stop)|railway|train station|police|\batm\b|bank|toilet|restroom|washroom|petrol|gas station|fuel|restaurant|hotel|school|college|temple|church|mosque|supermarket|market|mall|airport/;
+const INTENT=/\b(nearest|nearby|closest|near me|where is|where's|where can i find|route|directions?)\b/;
+const GOTO=/\b(directions? to|route to|how (do|can) i (get|go|reach)|how to (get|go|reach)|way to|take me to|i want to (go|get|reach)|i need to (go|get|reach))\b/;
+const LOCATION_INTENT=/\b(?:use|using|with)\s+(?:my\s+)?(?:current\s+)?(?:location|coordinates|gps)\b|\bmy current (?:location|coordinates)\b/;
+const isRoute=t=>LOCATION_INTENT.test(t)||GOTO.test(t)||(INTENT.test(t)&&PLACES.test(t));
+// thinking settings to try, fastest first (AXIS remembers which one works)
+const THINK=[{thinkingBudget:0},{thinkingLevel:"minimal"},{thinkingLevel:"low"},null];
+
+const $=id=>document.getElementById(id);
+const art=$("art"),st=$("status"),cap=$("cap"),cam=$("cam"),keyBox=$("key"),go=$("go");
+const changeKey=$("change-key"),camToggle=$("cam-toggle");
+let running=false,busy=false,history=[],mi=0,ti=0,gen=0,stream=null,rec=null,facing="environment",lastRouteQuery="";
+const dbg=t=>{$("dbg").textContent=t};
+function updateCamToggle(){camToggle.textContent=stream?"Turn camera off":"Turn camera on";camToggle.disabled=!running;camToggle.setAttribute("aria-pressed",stream?"true":"false")}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function hideKey(){keyBox.hidden=true;changeKey.hidden=false}
+function showKey(){keyBox.hidden=false;changeKey.hidden=true;keyBox.focus()}
+// every Start gets a new "gen"; answers from an older run are silently dropped
+const mkSay=()=>{const g=gen;return(t,e)=>(g===gen&&running)?speak(t,e):Promise.resolve()};
+const brief=(t,n)=>(t.match(/[^.!?]+(?:[.!?]+|$)/g)||[t]).slice(0,n).join(" ").trim();
+
+try{keyBox.value=localStorage.getItem("axiskey")||"";if(keyBox.value)hideKey()}catch(e){}
+keyBox.onblur=()=>{if(keyBox.value.trim())hideKey()};
+changeKey.onclick=showKey;
+$("forget").onclick=()=>{keyBox.value="";try{localStorage.removeItem("axiskey")}catch(e){}showKey();st.textContent="Key removed."};
+
+// ---------- Face ----------
+const setS=(e,t)=>{art.dataset.e=e;if(t)st.textContent=t};
+setInterval(()=>{if(["neutral","listen","happy"].includes(art.dataset.e)){
+art.style.setProperty("--lx",(Math.random()*10-5)+"px");
+art.style.setProperty("--ly",(Math.random()*4-2)+"px")}},2200);
+const mood=t=>/sorry|apolog|don't know|cannot|can't/i.test(t)?"sorry":/!/.test(t)?"happy":"neutral";
+
+// ---------- Voice: AXIS speaks (waits until the voice really finishes) ----------
+function speak(text,e){return new Promise(res=>{
+cap.textContent="AXIS: "+text;setS(e||mood(text),"Speaking...");
+document.body.classList.add("talk");
+const u=new SpeechSynthesisUtterance(text);u.lang=LANG;
+let fin=false,iv;
+const done=()=>{if(fin)return;fin=true;clearInterval(iv);document.body.classList.remove("talk");setTimeout(res,400)};
+u.onend=done;u.onerror=done;
+speechSynthesis.cancel();speechSynthesis.speak(u);
+const t0=Date.now();
+iv=setInterval(()=>{const a=Date.now()-t0;
+if((a>2000&&!speechSynthesis.speaking&&!speechSynthesis.pending)||a>60000)done()},300)})}
+
+// ---------- Brain: Gemini ----------
+async function ask(parts,extra){
+const key=keyBox.value.trim();
+if(!key){const x=new Error("nokey");x.code="nokey";throw x}
+const base={system_instruction:{parts:[{text:PERSONALITY+(extra||"")}]},contents:[...history,{role:"user",parts}]};
+const list=MODELS,rounds=2;
+let last=0;
+for(let rd=0;rd<rounds;rd++){
+for(let i=0;i<list.length;i++){
+const m=list[(mi+i)%list.length];
+for(let k=0;k<THINK.length;k++){
+const tc=THINK[(ti+k)%THINK.length];
+const body=tc?{...base,generationConfig:{maxOutputTokens:400,thinkingConfig:tc}}:base;
+const ctl=new AbortController(),t0=Date.now(),timer=setTimeout(()=>ctl.abort(),20000);
+let r;
+try{r=await fetch(BASE+m+":generateContent",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)})}
+catch(e){clearTimeout(timer);last=e.name==="AbortError"?"slow":"net";dbg(m+": "+last);break}
+clearTimeout(timer);
+dbg(m+" → "+r.status+" ("+((Date.now()-t0)/1000).toFixed(1)+"s)");
+if(r.status===400){
+if(/API key not valid|API_KEY_INVALID/i.test(await r.text())){const x=new Error("key");x.code=401;throw x}
+continue}
+if([404,429,500,502,503,504].includes(r.status)){last=r.status;break}
+if(!r.ok){const x=new Error("http");x.code=r.status;throw x}
+const d=await r.json(),c=d.candidates&&d.candidates[0];
+const text=c&&c.content&&c.content.parts?c.content.parts.map(p=>p.text||"").join(" ").replace(/[*#_`]/g,"").trim():"";
+if(!text){const x=new Error("empty");x.code="empty";throw x}
+ti=(ti+k)%THINK.length;
+mi=(mi+i)%list.length;
+return{text}}}
+if(rd<rounds-1)await sleep(1500)}
+const x=new Error("models");x.code=last;throw x}
+
+async function chat(text,parts,extra){
+let a;
+try{a=await ask(parts||[{text}],extra)}
+catch(e){if(["nokey",401,403].includes(e.code))throw e;a=await ask(parts||[{text}],extra)}
+const t=brief(a.text,3);
+history.push({role:"user",parts:[{text}]},{role:"model",parts:[{text:t}]});
+history=history.slice(-20);return t}
+
+const oops=e=>e.code==="nokey"?"Please paste your key first.":
+e.code==="net"?"Hmm, I can't reach the internet right now. Please check the connection.":
+[401,403].includes(e.code)?"Hmm, my key was not accepted. Please paste it again.":
+"Hmm, I got a little confused. Please ask me again!";
+
+// ---------- Routes: open Google Maps ----------
+function links(arr){const b=$("route");b.textContent="";
+arr.forEach(([t,u])=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent=t;a.setAttribute("translate","no");b.append(a)})}
+
+async function route(text,say){
+const followup=LOCATION_INTENT.test(text);
+const query=followup?lastRouteQuery:text;
+if(!query){
+await say("Sure. What place do you want directions to?","neutral");
+return;
+}
+if(!followup)lastRouteQuery=query;
+const maps=new URL("https://www.google.com/maps/search/");
+maps.searchParams.set("api","1");
+maps.searchParams.set("query",query);
+links([["Open Google Maps",maps.href]]);
+await say("If you want to find a route to "+query+", open the Google Maps link on my screen.");
+}
+
+// ---------- Eyes: camera ----------
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}cam.srcObject=null;updateCamToggle()}
+async function openCam(f){
+try{return await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:f}},audio:false})}
+catch(e){dbg("Camera unavailable: "+e.name);return null}}
+async function startCam(){
+stopCam();await sleep(500);
+const s=await openCam(facing);
+if(!s){cam.style.display="none";updateCamToggle();return false}
+stream=s;cam.srcObject=s;cam.style.display="block";
+cam.style.transform=facing==="user"?"scaleX(-1)":"none";updateCamToggle();return true}
+function photo(){
+if(!stream||!cam.videoWidth)return null;
+const s=Math.min(1,768/cam.videoWidth),c=document.createElement("canvas");
+c.width=cam.videoWidth*s;c.height=cam.videoHeight*s;
+c.getContext("2d").drawImage(cam,0,0,c.width,c.height);
+return c.toDataURL("image/jpeg",0.85).split(",")[1]}
+
+$("flip").onclick=async()=>{
+if(busy)return;
+const want=facing==="user"?"environment":"user";
+if(!running){facing=want;st.textContent=(facing==="user"?"Front":"Back")+" camera selected";return}
+const g=gen;busy=true;facing=want;await startCam();
+if(g!==gen){stopCam();return}
+busy=false;
+updateCamToggle();
+st.textContent=stream?(facing==="user"?"Front":"Back")+" camera":"Camera couldn't start. Check camera permission.";
+listen()};
+
+camToggle.onclick=async()=>{
+if(!running){st.textContent="Press Start first.";return}
+if(busy)return;
+const g=gen;busy=true;try{rec.abort()}catch(e){}
+if(stream){stopCam();cam.style.display="none";st.textContent="Camera off."}
+else{
+const opened=await startCam();
+if(g!==gen){stopCam();cam.style.display="none";return}
+st.textContent=opened?"Camera on.":"Camera couldn't start. Check camera permission."}
+if(g!==gen)return;
+busy=false;updateCamToggle();
+if(micBlocked)setS("neutral","Text mode: type a question and press Send.");
+else listen()};
+
+async function look(text,given,say){
+await say("Let me take a look!","listen");
+const img=given||photo();
+if(!img){await say("Sorry, I can't see anything. Try the Photo button.","sorry");return}
+setS("think","Thinking...");
+try{await say(await chat(text,[{inline_data:{mime_type:"image/jpeg",data:img}},{text}],WASTE))}
+catch(e){console.error(e);await say(oops(e),"sorry")}}
+
+$("look").onclick=()=>{
+if(!running){st.textContent="Press Start first.";return}
+if(busy)return;
+busy=true;try{rec.abort()}catch(e){}
+const g=gen;
+look("What is this?",null,mkSay()).then(()=>{if(g===gen&&running){busy=false;listen()}})};
+
+// Photo button: uses the phone's own camera app (works with the front camera)
+$("shot").onclick=()=>{if(!running){st.textContent="Press Start first.";return}$("pic").click()};
+$("pic").onchange=async e=>{
+const f=e.target.files[0];if(!f||busy)return;
+busy=true;const g=gen;try{rec.abort()}catch(x){}
+const im=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.src=URL.createObjectURL(f)});
+const s=Math.min(1,768/Math.max(im.width,im.height)),c=document.createElement("canvas");
+c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+e.target.value="";
+await look("What is this?",c.toDataURL("image/jpeg",0.85).split(",")[1],mkSay());
+if(g===gen&&running){busy=false;listen()}};
+
+// ---------- Ears: AXIS listens ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let micBlocked=!SR;
+if(!SR){st.textContent="Voice input is unavailable. Start AXIS to use text mode."}
+else{
+rec=new SR();rec.lang=LANG;rec.continuous=false;rec.interimResults=false;
+rec.onresult=e=>{const t=e.results[0][0].transcript.trim();if(t&&!busy)handle(t)};
+rec.onerror=e=>{
+if(e.error==="not-allowed"||e.error==="service-not-allowed"){micBlocked=true;setS("sleep","Microphone unavailable. Type a question and press Send.");}
+else if(e.error==="network"){st.textContent="No internet for listening."}};
+rec.onend=()=>{if(running&&!busy)setTimeout(listen,300)}}
+function listen(){if(!running||busy||micBlocked)return;setS("listen","Listening...");try{rec.start()}catch(e){}}
+
+// ---------- What happens after you speak ----------
+const textBox=$("text"),send=$("send");
+async function submitTyped(){
+const text=textBox.value.trim();
+if(!text)return;
+textBox.value="";
+if(!running){st.textContent="Press Start first.";return}
+if(busy)return;
+try{rec.abort()}catch(e){}
+await handle(text)
+}
+send.onclick=submitTyped;
+textBox.onkeydown=e=>{
+if(e.key==="Enter"){e.preventDefault();submitTyped()}
+};
+
+async function handle(text){
+const say=mkSay(),g=gen;
+busy=true;
+text=text.replace(/\baccess\b/gi,"AXIS");
+cap.textContent="You: "+text;
+const t=text.toLowerCase().replace(/’/g,"'");
+if(t.includes("goodbye")){await say("Bye bye! See you soon!","happy");if(g===gen)stop();return}
+if(LOOK.some(w=>t.includes(w)))await look(text,null,say);
+else if(isRoute(t))await route(text,say);
+else{setS("think","Thinking...");
+try{await say(await chat(text))}catch(e){console.error(e);await say(oops(e),"sorry")}}
+if(g===gen&&running){busy=false;if(micBlocked)setS("neutral","Text mode: type a question and press Send.");else listen()}}
+
+// ---------- Start and stop ----------
+async function start(){
+if(!keyBox.value.trim()){st.textContent="Paste your key first.";return}
+try{localStorage.setItem("axiskey",keyBox.value.trim())}catch(e){}
+hideKey();
+gen++;const g=gen;
+running=true;busy=true;go.textContent="Stop AXIS";
+try{await navigator.wakeLock.request("screen")}catch(e){}
+await startCam();
+if(g!==gen){stopCam();return}
+await speak("Hi! I'm AXIS. How can I help you?","happy");
+if(g!==gen)return;
+busy=false;updateCamToggle();
+if(micBlocked)setS("neutral","Text mode: type a question and press Send.");
+else listen()}
+function stop(){
+running=false;gen++;busy=false;
+try{rec.abort()}catch(e){}
+speechSynthesis.cancel();document.body.classList.remove("talk");
+stopCam();cam.style.display="none";
+updateCamToggle();setS("sleep","Press Start, then talk or type a question.");go.textContent="Start AXIS"}
+go.onclick=()=>running?stop():start();
+</script>
+</body>
+</html>
