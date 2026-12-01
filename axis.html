@@ -127,10 +127,10 @@ function showKey(){keyBox.hidden=false;changeKey.hidden=true;keyBox.focus()}
 const mkSay=()=>{const g=gen;return(t,e)=>(g===gen&&running)?speak(t,e):Promise.resolve()};
 const brief=(t,n)=>(t.match(/[^.!?]+(?:[.!?]+|$)/g)||[t]).slice(0,n).join(" ").trim();
 
-try{keyBox.value=localStorage.getItem("axiskey")||"";if(keyBox.value)hideKey()}catch(e){}
-keyBox.onblur=()=>{if(keyBox.value.trim())hideKey()};
-changeKey.onclick=showKey;
-$("forget").onclick=()=>{keyBox.value="";try{localStorage.removeItem("axiskey")}catch(e){}showKey();st.textContent="Key removed."};
+keyBox.value = "AQ.Ab8RN6JFZtoiOEeFcP9X4H5k60b71uoHUsivTynmPiKyaA4_gg";
+hideKey();
+changeKey.hidden = true;
+$("forget").hidden = true;
 
 // ---------- Face ----------
 const setS=(e,t)=>{art.dataset.e=e;if(t)st.textContent=t};
