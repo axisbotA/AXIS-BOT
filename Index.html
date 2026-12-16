@@ -120,7 +120,7 @@ const art=$("art"),st=$("status"),cap=$("cap"),cam=$("cam"),keyBox=$("key"),go=$
 const changeKey=$("change-key"),camToggle=$("cam-toggle");
 let running=false,busy=false,history=[],mi=0,ti=0,gen=0,stream=null,rec=null,facing="environment",lastRouteQuery="";
 const dbg=t=>{$("dbg").textContent=t};
-function updateCamToggle(){camToggle.textContent=stream?"Turn camera off":"Turn camera on";camToggle.disabled=!running;camToggle.setAttribute("aria-pressed",stream?"true":"false")}
+function updateCamToggle(){camToggle.title=stream?"Turn camera off":"Turn camera on";camToggle.disabled=!running;camToggle.setAttribute("aria-pressed",stream?"true":"false")}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function hideKey(){keyBox.hidden=true;changeKey.hidden=false}
 function showKey(){keyBox.hidden=false;changeKey.hidden=true;keyBox.focus()}
