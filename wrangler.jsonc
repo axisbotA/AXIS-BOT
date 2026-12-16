@@ -1,7 +1,9 @@
-{
-  "name": "axis-bot",
-  "compatibility_date": "2026-12-16",
-  "assets": {
-    "directory": "."
-  }
-}
+   {
+     "name": "axis-bot",
+     "main": "worker.js",
+     "compatibility_date": "2026-12-16",
+     "assets": {
+       "directory": ".",
+       "binding": "ASSETS"
+     }
+   }
