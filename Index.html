@@ -154,7 +154,7 @@ const tc=THINK[(ti+k)%THINK.length];
 const body=tc?{...base,generationConfig:{maxOutputTokens:400,thinkingConfig:tc}}:base;
 const ctl=new AbortController(),t0=Date.now(),timer=setTimeout(()=>ctl.abort(),20000);
 let r;
-try{r=await fetch("/api/chat",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:m,payload})})}
+try{r=await fetch("/api/chat",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:m,payload:body})})}
 catch(e){clearTimeout(timer);last=e.name==="AbortError"?"slow":"net";dbg(m+": "+last);break}
 clearTimeout(timer);
 dbg(m+" → "+r.status+" ("+((Date.now()-t0)/1000).toFixed(1)+"s)");
