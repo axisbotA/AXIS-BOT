@@ -157,7 +157,7 @@ for(let i=0;i<list.length;i++){
 const m=list[(mi+i)%list.length];
 for(let k=0;k<THINK.length;k++){
 const tc=THINK[(ti+k)%THINK.length];
-const body=tc?{...base,generationConfig:{maxOutputTokens:400,thinkingConfig:tc}}:base;
+const body=tc?{...base,generationConfig:{maxOutputTokens:1000,thinkingConfig:tc}}:base;
 const ctl=new AbortController(),t0=Date.now(),timer=setTimeout(()=>ctl.abort(),20000);
 let r;
 try{r=await fetch("/api/chat",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({model:m,payload:body})})}
@@ -182,7 +182,7 @@ async function chat(text,parts,extra){
 let a;
 try{a=await ask(parts||[{text}],extra)}
 catch(e){if(["nokey",401,403].includes(e.code))throw e;a=await ask(parts||[{text}],extra)}
-const t=brief(a.text,3);
+const t=brief(a.text,8);
 history.push({role:"user",parts:[{text}]},{role:"model",parts:[{text:t}]});
 history=history.slice(-20);return t}
 
