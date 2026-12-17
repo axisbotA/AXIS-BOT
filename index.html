@@ -282,15 +282,26 @@ if(g===gen&&running){busy=false;listen()}};
 
 // ---------- Ears: AXIS listens ----------
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let micBlocked=!SR;
+let micBlocked=!SR,lastTalk=0,pendingTalk="",talkTimer=null;
 if(!SR){st.textContent="Voice input is unavailable. Start AXIS to use text mode."}
 else{
-rec=new SR();rec.lang=LANG;rec.continuous=false;rec.interimResults=false;
-rec.onresult=e=>{const t=e.results[0][0].transcript.trim();if(t&&!busy)handle(t)};
+rec=new SR();rec.lang=LANG;rec.continuous=true;rec.interimResults=false;
+rec.onresult=e=>{
+const t=Array.from(e.results).slice(e.resultIndex).map(r=>r[0].transcript.trim()).filter(Boolean).join(" ");
+if(!t||busy)return;
+if(!pendingTalk&&!/\b(axis|access|doubt)\b/i.test(t)&&Date.now()-lastTalk>15000)return;
+pendingTalk=pendingTalk?pendingTalk+" "+t:t;
+clearTimeout(talkTimer);
+talkTimer=setTimeout(async()=>{
+const phrase=pendingTalk.trim();pendingTalk="";talkTimer=null;
+if(!phrase||busy)return;
+try{rec.abort()}catch(x){}
+await handle(phrase);lastTalk=Date.now();
+},1000)};
 rec.onerror=e=>{
 if(e.error==="not-allowed"||e.error==="service-not-allowed"){micBlocked=true;setS("sleep","Microphone unavailable. Type a question and press Send.");}
 else if(e.error==="network"){st.textContent="No internet for listening."}};
-rec.onend=()=>{if(running&&!busy)setTimeout(listen,300)}}
+rec.onend=()=>{if(running&&!busy&&!pendingTalk)setTimeout(listen,300)}}
 function listen(){if(!running||busy||micBlocked)return;setS("listen","Listening...");try{rec.start()}catch(e){}}
 
 // ---------- What happens after you speak ----------
@@ -336,6 +347,7 @@ if(micBlocked)setS("neutral","Text mode: type a question and press Send.");
 else listen()}
 function stop(){
 running=false;gen++;busy=false;
+clearTimeout(talkTimer);talkTimer=null;pendingTalk="";
 try{rec.abort()}catch(e){}
 speechSynthesis.cancel();document.body.classList.remove("talk");
 stopCam();cam.style.display="none";
