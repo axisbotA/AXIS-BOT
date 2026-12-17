@@ -28,7 +28,8 @@ button{font:inherit;font-size:.9rem;font-weight:600;padding:11px 14px;border-rad
 #send,#go{background:#c41a1a;border-color:#c41a1a;color:#fff}
 #go{grid-column:1/-1}
 button:disabled{opacity:.45}
-#flip,#cam-toggle,#shot{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;font-size:1.35rem;line-height:1}
+#flip,#cam-toggle,#shot{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0}
+.control-icon{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #send{flex:0 0 auto;padding:8px 11px}
 #dbg{order:9;margin:0;text-align:center;font-size:.7rem;color:#b5aea5}
 
@@ -93,8 +94,8 @@ svg{overflow:visible}
 <input id="pic" type="file" accept="image/*" capture="user" hidden>
 <div class="text-box">
 <button id="shot" class="o" type="button" aria-label="Add photo" title="Add photo">+</button>
-<button id="flip" class="o" type="button" aria-label="Flip camera" title="Flip camera">⟳</button>
-<button id="cam-toggle" class="o" type="button" aria-label="Turn camera on" title="Turn camera on" disabled>⊗</button>
+<button id="flip" class="o" type="button" aria-label="Flip camera" title="Flip camera"><svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5a2 2 0 0 1 2-2h3l1.2-2h4.6l1.2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M9.3 10.1a3.7 3.7 0 0 1 6.1-.7l.9 1"/><path d="m16.3 8.8-.2 2-2-.2"/><path d="M14.7 15.9a3.7 3.7 0 0 1-6.1.7l-.9-1"/><path d="m7.7 17.2.2-2 2 .2"/></svg></button>
+<button id="cam-toggle" class="o" type="button" aria-label="Turn camera on" title="Turn camera on" disabled><svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h8a2 2 0 0 1 2 2v1.2l5.5-2.2v9L15 14.3v1.2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"/><path d="M4 20 20 4"/></svg></button>
 <input id="text" type="text" placeholder="Or type a question here" aria-label="Question">
 <button id="send" type="button">Send</button>
 </div>
@@ -125,7 +126,7 @@ const art=$("art"),st=$("status"),cap=$("cap"),cam=$("cam"),keyBox=$("key"),go=$
 const changeKey=$("change-key"),camToggle=$("cam-toggle");
 let running=false,busy=false,history=[],mi=0,ti=0,gen=0,stream=null,rec=null,facing="environment",lastRouteQuery="";
 const dbg=t=>{$("dbg").textContent=t};
-function updateCamToggle(){const label=stream?"Turn camera off":"Turn camera on";camToggle.textContent=stream?"◉":"⊗";camToggle.title=label;camToggle.setAttribute("aria-label",label);camToggle.disabled=!running;camToggle.setAttribute("aria-pressed",stream?"true":"false")}
+function updateCamToggle(){const label=stream?"Turn camera off":"Turn camera on";camToggle.innerHTML=`<svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h8a2 2 0 0 1 2 2v1.2l5.5-2.2v9L15 14.3v1.2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"/>${stream?"":'<path d="M4 20 20 4"/>'}</svg>`;camToggle.title=label;camToggle.setAttribute("aria-label",label);camToggle.disabled=!running;camToggle.setAttribute("aria-pressed",stream?"true":"false")}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function hideKey(){keyBox.hidden=true;changeKey.hidden=false}
 function showKey(){keyBox.hidden=false;changeKey.hidden=true;keyBox.focus()}
